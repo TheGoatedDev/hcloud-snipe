@@ -4,7 +4,8 @@ import { z } from "zod";
 import { channelsFromEnv, createAlerter } from "./alerts";
 import { manifestFromFlags, options, usage } from "./flags";
 import { createHcloud } from "./hcloud";
-import { loadManifest, parseManifest } from "./manifest";
+import { loadManifest } from "./load-manifest";
+import { parseManifest } from "./manifest";
 import { run } from "./run";
 
 function fail(message: string): never {

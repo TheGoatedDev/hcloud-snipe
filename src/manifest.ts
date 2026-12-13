@@ -1,5 +1,5 @@
-import { access, readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { access } from "node:fs/promises";
+import { resolve } from "node:path";
 import { z } from "zod";
 
 // Names end up in label values and server names, so they must be valid for both.
@@ -115,12 +115,4 @@ export async function parseManifest(
         }
     }
     return parsed;
-}
-
-/** Parses a Manifest file; user_data_file paths are relative to the file. */
-export async function loadManifest(path: string): Promise<Manifest> {
-    return parseManifest(
-        Bun.YAML.parse(await readFile(path, "utf8")),
-        dirname(path),
-    );
 }

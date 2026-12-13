@@ -3,7 +3,8 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { manifestJsonSchema } from "../scripts/schema";
-import { loadManifest, manifest } from "./manifest";
+import { loadManifest } from "./load-manifest";
+import { manifest } from "./manifest";
 
 const minimal = {
     name: "lab",

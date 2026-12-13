@@ -116,14 +116,14 @@ export function createHcloud({
         let page: number | null = 1;
         let pages = 0;
         while (page !== null) {
-            const params = new URLSearchParams({
+            const params: URLSearchParams = new URLSearchParams({
                 ...query,
                 per_page: "50",
                 page: String(page),
             });
-            const res = await request<
-                Record<K, T[]> & { meta?: { pagination?: Pagination } }
-            >("GET", `${path}?${params}`);
+            const res: Record<K, T[]> & {
+                meta?: { pagination?: Pagination };
+            } = await request("GET", `${path}?${params}`);
             items.push(...res[key]);
             pages++;
             page = res.meta?.pagination?.next_page ?? null;
