@@ -22,10 +22,12 @@
         "zod": "^4.6.7"
     },
     "exports": {
-        ".": "./src/index.ts"
+        ".": "./src/index.ts",
+        "./testing": "./test/fake-hcloud.ts"
     },
     "files": [
         "src",
+        "test/fake-hcloud.ts",
         "!src/**/*.test.ts"
     ]
 }
