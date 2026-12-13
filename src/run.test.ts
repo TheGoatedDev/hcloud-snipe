@@ -457,6 +457,19 @@ describe("claiming", () => {
         });
     });
 
+    test("sends inline user_data as given", async () => {
+        const m = lab(
+            snipe({
+                server: {
+                    image: "ubuntu-24.04",
+                    user_data: "#cloud-config\nx: 1\n",
+                },
+            }),
+        );
+        await runTicks([stock({ fsn1: true })], { dryRun: false, m });
+        expect(fake.state.created[0]?.user_data).toBe("#cloud-config\nx: 1\n");
+    });
+
     test("fails at startup when a named resource is missing", async () => {
         const m = lab(
             snipe({ server: { image: "ubuntu-24.04", firewalls: ["nope"] } }),

@@ -81,6 +81,10 @@
                                 "type": "string",
                                 "minLength": 1
                             },
+                            "user_data": {
+                                "type": "string",
+                                "minLength": 1
+                            },
                             "labels": {
                                 "default": {},
                                 "type": "object",

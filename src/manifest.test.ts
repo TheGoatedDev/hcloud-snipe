@@ -99,6 +99,25 @@ snipes:
             "user_data_file not found",
         );
     });
+
+    test("rejects user_data together with user_data_file", () => {
+        expect(() =>
+            manifest.parse({
+                name: "lab",
+                snipes: [
+                    {
+                        name: "web",
+                        target: ["cax21@fsn1"],
+                        server: {
+                            image: "ubuntu-24.04",
+                            user_data: "#cloud-config",
+                            user_data_file: "./init.yaml",
+                        },
+                    },
+                ],
+            }),
+        ).toThrow("set user_data or user_data_file, not both");
+    });
 });
 
 test("manifest.schema.json is up to date (run `bun run schema`)", async () => {

@@ -1,3 +1,4 @@
+import { access, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
 
@@ -24,34 +25,41 @@ export const candidate = z
 
 export type Candidate = z.output<typeof candidate>;
 
-const server = z.strictObject({
-    name: z
-        .string()
-        .includes("{n}", { message: "name template must contain {n}" })
-        .default("{snipe}-{n}"),
-    image: ref,
-    ssh_keys: z.array(ref).default([]),
-    user_data_file: z.string().min(1).optional(),
-    labels: z
-        .record(z.string(), z.string())
-        .refine(
-            (labels) =>
-                Object.keys(labels).every(
-                    (key) => !key.startsWith(RESERVED_LABEL_PREFIX),
-                ),
-            `label keys starting with ${RESERVED_LABEL_PREFIX} are reserved`,
-        )
-        .default({}),
-    firewalls: z.array(ref).default([]),
-    networks: z.array(ref).default([]),
-    public_net: z
-        .strictObject({
-            enable_ipv4: z.boolean().default(true),
-            enable_ipv6: z.boolean().default(true),
-        })
-        .default({ enable_ipv4: true, enable_ipv6: true }),
-    placement_group: ref.optional(),
-});
+const server = z
+    .strictObject({
+        name: z
+            .string()
+            .includes("{n}", { message: "name template must contain {n}" })
+            .default("{snipe}-{n}"),
+        image: ref,
+        ssh_keys: z.array(ref).default([]),
+        user_data_file: z.string().min(1).optional(),
+        /** Cloud-init passed inline, for callers that have no file (e.g. a hosted service). */
+        user_data: z.string().min(1).optional(),
+        labels: z
+            .record(z.string(), z.string())
+            .refine(
+                (labels) =>
+                    Object.keys(labels).every(
+                        (key) => !key.startsWith(RESERVED_LABEL_PREFIX),
+                    ),
+                `label keys starting with ${RESERVED_LABEL_PREFIX} are reserved`,
+            )
+            .default({}),
+        firewalls: z.array(ref).default([]),
+        networks: z.array(ref).default([]),
+        public_net: z
+            .strictObject({
+                enable_ipv4: z.boolean().default(true),
+                enable_ipv6: z.boolean().default(true),
+            })
+            .default({ enable_ipv4: true, enable_ipv6: true }),
+        placement_group: ref.optional(),
+    })
+    .refine(
+        (s) => s.user_data === undefined || s.user_data_file === undefined,
+        "set user_data or user_data_file, not both",
+    );
 
 const snipe = z.strictObject({
     name,
@@ -95,7 +103,12 @@ export async function parseManifest(
     for (const s of parsed.snipes) {
         if (s.server.user_data_file === undefined) continue;
         s.server.user_data_file = resolve(baseDir, s.server.user_data_file);
-        if (!(await Bun.file(s.server.user_data_file).exists())) {
+        if (
+            !(await access(s.server.user_data_file).then(
+                () => true,
+                () => false,
+            ))
+        ) {
             throw new Error(
                 `snipe ${s.name}: user_data_file not found: ${s.server.user_data_file}`,
             );
@@ -107,7 +120,7 @@ export async function parseManifest(
 /** Parses a Manifest file; user_data_file paths are relative to the file. */
 export async function loadManifest(path: string): Promise<Manifest> {
     return parseManifest(
-        Bun.YAML.parse(await Bun.file(path).text()),
+        Bun.YAML.parse(await readFile(path, "utf8")),
         dirname(path),
     );
 }

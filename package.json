@@ -20,5 +20,12 @@
     "dependencies": {
         "nodemailer": "^10.1.0",
         "zod": "^4.6.7"
-    }
+    },
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "files": [
+        "src",
+        "!src/**/*.test.ts"
+    ]
 }

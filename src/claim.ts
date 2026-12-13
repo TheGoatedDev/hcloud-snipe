@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import {
     type CreateServerBody,
     type Hcloud,
@@ -43,15 +44,18 @@ export async function createBody(
     name: string,
 ): Promise<CreateServerBody> {
     const { server } = snipe;
+    const userData =
+        server.user_data ??
+        (server.user_data_file === undefined
+            ? undefined
+            : await readFile(server.user_data_file, "utf8"));
     return {
         name,
         server_type: candidate.type,
         location: candidate.location,
         image: String(server.image),
         ssh_keys: server.ssh_keys.map(String),
-        ...(server.user_data_file === undefined
-            ? {}
-            : { user_data: await Bun.file(server.user_data_file).text() }),
+        ...(userData === undefined ? {} : { user_data: userData }),
         labels: {
             ...server.labels,
             [MANIFEST_LABEL]: manifest.name,

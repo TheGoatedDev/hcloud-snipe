@@ -1,3 +1,4 @@
+import { setTimeout as delayFor } from "node:timers/promises";
 import { claim, claimSelector, FatalError, type Resolved } from "./claim";
 import {
     type Hcloud,
@@ -102,7 +103,7 @@ export async function run({
     dryRun,
     alert,
     log = console.error,
-    sleep = Bun.sleep,
+    sleep = delayFor,
     signal,
 }: {
     manifest: Manifest;
